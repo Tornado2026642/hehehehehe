@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tégy próbára!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-1: #160c14;
+      --bg-2: #241120;
+      --bg-3: #120911;
+      --card: rgba(34, 17, 29, 0.78);
+      --border: rgba(244, 114, 182, 0.22);
+      --border-strong: rgba(244, 114, 182, 0.42);
+      --text: #fdf2f8;
+      --muted: rgba(251, 207, 232, 0.65);
+      --accent: #f43f5e;
+      --accent-2: #fb7185;
+      --gold: #f5d0a9;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      --radius: 26px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 15%, rgba(244, 63, 94, 0.18), transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(217, 70, 239, 0.14), transparent 48%),
+        linear-gradient(160deg, var(--bg-1) 0%, var(--bg-2) 50%, var(--bg-3) 100%);
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      position: relative;
+    }
+
+    .bg-hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .bg-heart {
+      position: absolute;
+      bottom: -40px;
+      color: rgba(251, 113, 133, 0.16);
+      animation: floatUp linear infinite;
+      user-select: none;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) scale(0.85) rotate(0deg);
+        opacity: 0;
+      }
+      15% { opacity: 1; }
+      85% { opacity: 0.7; }
+      100% {
+        transform: translateY(-112vh) scale(1.15) rotate(18deg);
+        opacity: 0;
+      }
+    }
+
+    .app-wrap {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card {
+      width: 100%;
+      min-height: 520px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 46px 26px 40px;
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      gap: 34px;
+    }
+
+    .title {
+      margin: 0;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(2.15rem, 6vw, 2.65rem);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-align: center;
+      color: var(--text);
+      text-shadow: 0 4px 20px rgba(244, 63, 94, 0.28);
+    }
+
+    .stage {
+      width: 100%;
+      position: relative;
+      padding: 18px 0;
+    }
+
+    .reel-window {
+      position: relative;
+      width: 100%;
+      height: 112px;
+      border-radius: 20px;
+      background: rgba(15, 7, 13, 0.62);
+      border: 1px solid rgba(244, 114, 182, 0.26);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      box-shadow: inset 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .reel-window::before,
+    .reel-window::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 58px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .reel-window::before {
+      left: 0;
+      background: linear-gradient(90deg, rgba(22, 10, 19, 0.96), transparent);
+    }
+
+    .reel-window::after {
+      right: 0;
+      background: linear-gradient(270deg, rgba(22, 10, 19, 0.96), transparent);
+    }
+
+    .pointer {
+      position: absolute;
+      left: 50%;
+      top: -2px;
+      bottom: -2px;
+      width: 2px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, transparent, var(--accent-2), var(--gold), var(--accent-2), transparent);
+      z-index: 4;
+      pointer-events: none;
+      box-shadow: 0 0 12px rgba(251, 113, 133, 0.8);
+    }
+
+    .reel-track {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 16px;
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .heart-tile {
+      flex: 0 0 76px;
+      height: 76px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, rgba(244, 63, 94, 0.16), rgba(131, 24, 67, 0.28));
+      border: 1px solid rgba(251, 113, 133, 0.24);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.26);
+      font-size: 32px;
+      user-select: none;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .heart-tile.active {
+      border-color: var(--gold);
+      background: linear-gradient(145deg, rgba(244, 63, 94, 0.42), rgba(251, 113, 133, 0.25));
+      box-shadow: 0 0 24px rgba(244, 63, 94, 0.55);
+      transform: scale(1.06);
+    }
+
+    .controls {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    button {
+      font-family: 'Inter', sans-serif;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+      user-select: none;
+    }
+
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      width: 100%;
+      padding: 16px 20px;
+      border-radius: 16px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: #fff;
+      background: linear-gradient(135deg, #e11d48 0%, #f43f5e 50%, #fb7185 100%);
+      box-shadow: 0 12px 28px rgba(244, 63, 94, 0.36);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: 0 14px 32px rgba(244, 63, 94, 0.48);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      font-size: 0.94rem;
+      font-weight: 500;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(251, 207, 232, 0.2);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: rgba(244, 114, 182, 0.14);
+      border-color: var(--border-strong);
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.2rem;
+      letter-spacing: 0.04em;
+      color: rgba(251, 207, 232, 0.78);
+      text-align: center;
+      user-select: none;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 4, 9, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .gallery-panel {
+      width: 100%;
+      max-width: 520px;
+      max-height: 86dvh;
+      background: rgba(28, 13, 24, 0.96);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .gallery-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .gallery-header h2 {
+      margin: 0;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.65rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      font-size: 1.2rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .upload-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px dashed rgba(244, 114, 182, 0.5);
+      background: rgba(244, 63, 94, 0.09);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .upload-label:hover { background: rgba(244, 63, 94, 0.16); }
+    #fileInput { display: none; }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .gallery-item {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(251, 207, 232, 0.2);
+      background: rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+    }
+
+    .gallery-item.used img {
+      opacity: 0.42;
+      filter: grayscale(45%);
+    }
+
+    .gallery-item.used::after {
+      content: "✓";
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(18, 9, 17, 0.85);
+      border: 1px solid rgba(245, 208, 169, 0.6);
+      color: var(--gold);
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .gallery-item:hover img { transform: scale(1.04); }
+
+    .delete-btn {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(18, 9, 17, 0.8);
+      color: #fda4af;
+      border: 1px solid rgba(253, 164, 175, 0.35);
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-msg {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--muted);
+      padding: 24px 10px;
+      font-size: 0.92rem;
+    }
+
+    .reveal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 3, 7, 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .reveal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .reveal-close {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 82;
+    }
+
+    .reveal-img {
+      max-width: min(92vw, 560px);
+      max-height: 82dvh;
+      width: auto;
+      height: auto;
+      border-radius: 22px;
+      border: 1px solid rgba(245, 208, 169, 0.45);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), 0 0 40px rgba(244, 63, 94, 0.22);
+      transform: scale(0.88);
+      opacity: 0;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s ease;
+    }
+
+    .reveal-backdrop.open .reveal-img {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .confetti-heart {
+      position: fixed;
+      top: -30px;
+      pointer-events: none;
+      z-index: 90;
+      animation: fallDown linear forwards;
+    }
+
+    @keyframes fallDown {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(260deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-hearts" id="bgHearts" aria-hidden="true"></div>
+
+  <main class="app-wrap">
+    <section class="card">
+      <h1 class="title">Tégy próbára!</h1>
+
+      <div class="stage">
+        <div class="reel-window" id="reelWindow">
+          <div class="pointer"></div>
+          <div class="reel-track" id="reelTrack"></div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn-primary" id="drawBtn">Sorsolás</button>
+        <div class="controls-row">
+          <button class="btn-secondary" id="resetBtn">Visszaállítás</button>
+          <button class="btn-secondary" id="galleryBtn">Galéria</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-note">Egészségedre</div>
+  </main>
+
+  <div class="modal-backdrop" id="galleryModal" aria-hidden="true">
+    <div class="gallery-panel">
+      <div class="gallery-header">
+        <h2>Galéria</h2>
+        <button class="icon-btn" id="closeGalleryBtn" aria-label="Bezárás">&times;</button>
+      </div>
+
+      <label class="upload-label" for="fileInput">
+        <span>+ Kép hozzáadása</span>
+      </label>
+      <input type="file" id="fileInput" accept="image/*" multiple />
+
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+  </div>
+
+  <div class="reveal-backdrop" id="revealModal" aria-hidden="true">
+    <button class="reveal-close" id="closeRevealBtn" aria-label="Bezárás">&times;</button>
+    <img class="reveal-img" id="revealImg" alt="" />
+  </div>
+
+  <script>
+    const IMAGES_KEY = 'romantic_qr_gallery_v1';
+    const USED_KEY = 'romantic_qr_used_v1';
+    const HEART_ICONS = ['💖', '💗', '💕', '💘', '❤️', '💞', '💝'];
+
+    function makeDemoSvg(bg1, bg2, symbol) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+        <defs>
+          <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${bg1}"/>
+            <stop offset="100%" stop-color="${bg2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="600" height="600" fill="url(#g)"/>
+        <circle cx="300" cy="300" r="190" fill="rgba(255,255,255,0.08)"/>
+        <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="160">${symbol}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function createDefaultItems() {
+      return [
+        { id: 'demo-1', src: makeDemoSvg('#4c0519', '#be123c', '🌹') },
+        { id: 'demo-2', src: makeDemoSvg('#3b0764', '#9d174d', '🍷') },
+        { id: 'demo-3', src: makeDemoSvg('#1e1b4b', '#831843', '✨') },
+        { id: 'demo-4', src: makeDemoSvg('#450a0a', '#db2777', '💋') }
+      ];
+    }
+
+    let items = loadItems();
+    let usedIds = loadUsedIds();
+    let isSpinning = false;
+    let audioCtx = null;
+
+    const bgHearts = document.getElementById('bgHearts');
+    const reelWindow = document.getElementById('reelWindow');
+    const reelTrack = document.getElementById('reelTrack');
+    const drawBtn = document.getElementById('drawBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const galleryBtn = document.getElementById('galleryBtn');
+    const galleryModal = document.getElementById('galleryModal');
+    const closeGalleryBtn = document.getElementById('closeGalleryBtn');
+    const fileInput = document.getElementById('fileInput');
+    const galleryGrid = document.getElementById('galleryGrid');
+    const revealModal = document.getElementById('revealModal');
+    const revealImg = document.getElementById('revealImg');
+    const closeRevealBtn = document.getElementById('closeRevealBtn');
+
+    function loadItems() {
+      try {
+        const raw = localStorage.getItem(IMAGES_KEY);
+        if (!raw) return createDefaultItems();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || !parsed.length) return createDefaultItems();
+        return parsed.map((entry, idx) =>
+          typeof entry === 'string'
+            ? { id: 'img-' + idx + '-' + entry.slice(-12), src: entry }
+            : entry
+        );
+      } catch (e) {
+        return createDefaultItems();
+      }
+    }
+
+    function loadUsedIds() {
+      try {
+        const raw = localStorage.getItem(USED_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(IMAGES_KEY, JSON.stringify(items));
+        localStorage.setItem(USED_KEY, JSON.stringify(usedIds));
+      } catch (e) {
+        alert('A böngésző helyi tárhelye megtelt. Próbálj kisebb vagy kevesebb képet hozzáadni.');
+      }
+    }
+
+    function initBgHearts() {
+      bgHearts.innerHTML = '';
+      for (let i = 0; i < 14; i++) {
+        const span = document.createElement('span');
+        span.className = 'bg-heart';
+        span.textContent = i % 2 === 0 ? '♥' : '♡';
+        span.style.left = Math.random() * 100 + '%';
+        span.style.fontSize = (14 + Math.random() * 20) + 'px';
+        span.style.animationDuration = (11 + Math.random() * 12) + 's';
+        span.style.animationDelay = (-Math.random() * 16) + 's';
+        bgHearts.appendChild(span);
+      }
+    }
+
+    function buildReel(count = 40) {
+      reelTrack.innerHTML = '';
+      reelTrack.style.transition = 'none';
+      reelTrack.style.transform = 'translate3d(0, 0, 0)';
+      for (let i = 0; i < count; i++) {
+        const tile = document.createElement('div');
+        tile.className = 'heart-tile';
+        tile.textContent = HEART_ICONS[i % HEART_ICONS.length];
+        reelTrack.appendChild(tile);
+      }
+    }
+
+    function playChime() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.08);
+          gain.gain.setValueAtTime(0.0001, audioCtx.currentTime + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + idx * 0.08 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + idx * 0.08 + 0.5);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + idx * 0.08);
+          osc.stop(audioCtx.currentTime + idx * 0.08 + 0.55);
+        });
+      } catch (e) {}
+    }
+
+    function spawnConfettiHearts() {
+      for (let i = 0; i < 24; i++) {
+        const h = document.createElement('span');
+        h.className = 'confetti-heart';
+        h.textContent = HEART_ICONS[Math.floor(Math.random() * HEART_ICONS.length)];
+        h.style.left = Math.random() * 100 + 'vw';
+        h.style.fontSize = (16 + Math.random() * 18) + 'px';
+        h.style.animationDuration = (2.2 + Math.random() * 2) + 's';
+        h.style.animationDelay = (Math.random() * 0.4) + 's';
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 4600);
+      }
+    }
+
+    function openReveal(src) {
+      revealImg.src = src;
+      revealModal.classList.add('open');
+      revealModal.setAttribute('aria-hidden', 'false');
+      playChime();
+      spawnConfettiHearts();
+    }
+
+    function closeReveal() {
+      revealModal.classList.remove('open');
+      revealModal.setAttribute('aria-hidden', 'true');
+    }
+
+    function startDraw() {
+      if (isSpinning) return;
+      if (!items.length) {
+        openGallery();
+        return;
+      }
+
+      const usedSet = new Set(usedIds);
+      const available = items.filter(item => !usedSet.has(item.id));
+
+      if (!available.length) {
+        if (confirm('Már az összes kép volt. Visszaállítod a sorsolási listát?')) {
+          usedIds = [];
+          saveState();
+          renderGallery();
+        }
+        return;
+      }
+
+      isSpinning = true;
+      drawBtn.disabled = true;
+      resetBtn.disabled = true;
+      galleryBtn.disabled = true;
+
+      const totalTiles = 42;
+      buildReel(totalTiles);
+
+      const tiles = Array.from(reelTrack.children);
+      const targetIndex = 30 + Math.floor(Math.random() * 5);
+      const targetTile = tiles[targetIndex];
+      const winner = available[Math.floor(Math.random() * available.length)];
+
+      usedIds.push(winner.id);
+      saveState();
+
+      requestAnimationFrame(() => {
+        const windowCenter = reelWindow.clientWidth / 2;
+        const tileCenter = targetTile.offsetLeft + targetTile.offsetWidth / 2;
+        const finalOffset = windowCenter - tileCenter;
+
+        reelTrack.style.transition = 'transform 3.4s cubic-bezier(0.12, 0.85, 0.14, 1)';
+        reelTrack.style.transform = `translate3d(${finalOffset}px, 0, 0)`;
+
+        setTimeout(() => {
+          targetTile.classList.add('active');
+          setTimeout(() => {
+            openReveal(winner.src);
+            renderGallery();
+            isSpinning = false;
+            drawBtn.disabled = false;
+            resetBtn.disabled = false;
+            galleryBtn.disabled = false;
+          }, 360);
+        }, 3450);
+      });
+    }
+
+    function renderGallery() {
+      galleryGrid.innerHTML = '';
+      if (!items.length) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-msg';
+        empty.textContent = 'Még nincs kép a galériában.';
+        galleryGrid.appendChild(empty);
+        return;
+      }
+
+      const usedSet = new Set(usedIds);
+
+      items.forEach((entry, index) => {
+        const item = document.createElement('div');
+        item.className = 'gallery-item' + (usedSet.has(entry.id) ? ' used' : '');
+
+        const img = document.createElement('img');
+        img.src = entry.src;
+        img.alt = '';
+        img.addEventListener('click', () => {
+          closeGallery();
+          openReveal(entry.src);
+        });
+
+        const del = document.createElement('button');
+        del.className = 'delete-btn';
+        del.textContent = '×';
+        del.title = 'Törlés';
+        del.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const removed = items[index];
+          items.splice(index, 1);
+          usedIds = usedIds.filter(id => id !== removed.id);
+          saveState();
+          renderGallery();
+        });
+
+        item.appendChild(img);
+        item.appendChild(del);
+        galleryGrid.appendChild(item);
+      });
+    }
+
+    function openGallery() {
+      renderGallery();
+      galleryModal.classList.add('open');
+      galleryModal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeGallery() {
+      galleryModal.classList.remove('open');
+      galleryModal.setAttribute('aria-hidden', 'true');
+    }
+
+    fileInput.addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      let loaded = 0;
+      files.forEach((file, i) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === 'string') {
+            items.push({
+              id: 'u-' + Date.now() + '-' + i + '-' + Math.random().toString(36).slice(2, 7),
+              src: reader.result
+            });
+          }
+          loaded++;
+          if (loaded === files.length) {
+            saveState();
+            renderGallery();
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+      fileInput.value = '';
+    });
+
+    drawBtn.addEventListener('click', startDraw);
+    galleryBtn.addEventListener('click', openGallery);
+    closeGalleryBtn.addEventListener('click', closeGallery);
+    galleryModal.addEventListener('click', (e) => {
+      if (e.target === galleryModal) closeGallery();
+    });
+
+    closeRevealBtn.addEventListener('click', closeReveal);
+    revealModal.addEventListener('click', (e) => {
+      if (e.target === revealModal) closeReveal();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      if (isSpinning) return;
+      if (confirm('Biztosan visszaállítod a sorsolást és az alapértelmezett képeket?')) {
+        items = createDefaultItems();
+        usedIds = [];
+        localStorage.removeItem(IMAGES_KEY);
+        localStorage.removeItem(USED_KEY);
+        buildReel(40);
+        renderGallery();
+      }
+    });
+
+    initBgHearts();
+    buildReel(40);
+  </script>
+</body>
+</html>
